@@ -1,19 +1,15 @@
 #! /usr/bin/env python3
 
-""" titlecaseclipboard.py
-Usage:
-    - First way:  titlecaseclipboard.py this is the sentence
-        Writes to standard output: This Is the Sentence
-    - Second way: titlecaseclipboard.py
-        Takes the text in the clipboard (if any), converts it to
-        smart title case, copies it back to the clipboard,
-        and writes it to standard output.
-"""
+""" wrapclipboard.py """
 
 import sys
 import pyperclip
 from titlecase import titlecase
 import re
+import textwrap
+
+# default wrap length
+WRAP = 40
 
 # -------------------------------------------------------------------
 def main():
@@ -32,10 +28,18 @@ def main():
     else:
         inputtext = ' '.join(argv)
         inputtext = inputtext.strip()
+    
 
-    outputtext = titlecase(inputtext.casefold())
-    outputtext = re.sub(r'\n', ' ', outputtext)
-    outputtext = re.sub(r' {2,}', ' ', outputtext)
+    inputtext = re.sub(r"\s+", " ", inputtext)
+    inputtext = re.sub(r" +", " ", inputtext)
+
+    wrapper = textwrap.TextWrapper(width = WRAP) 
+    
+    wraplist = wrapper.wrap(text = inputtext)
+    outputtext = ""
+    for line in wraplist:
+        outputtext += line + "\n"
+    outputtext = outputtext.strip()
 
     if clipboard:
         pyperclip.copy(outputtext)
@@ -43,6 +47,6 @@ def main():
     print(outputtext, file=sys.stdout)
 
 
-# -----------------------------------------------------------------
+# ------------------------------------------------------------
 if __name__ == '__main__':
     main()
